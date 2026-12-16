@@ -121,10 +121,8 @@ sbmspcov <- function(X, Sigma, cutoff = list(), prior = list(), nsample = list()
     if (do.parallel && requireNamespace("future.apply", quietly = TRUE) && 
         requireNamespace("future", quietly = TRUE)) {
       # Set up parallel plan if not already configured
-      original_plan <- future::plan()
-      if (inherits(original_plan, "sequential")) {
-        future::plan(future::multisession, workers = nchain)
-        on.exit(future::plan(original_plan), add = TRUE)
+      if (inherits(future::plan(), "sequential")) {
+        with(future::plan(future::multisession, workers = nchain), local = TRUE)
       }
       
       # Show parallel processing message

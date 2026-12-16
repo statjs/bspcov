@@ -81,7 +81,7 @@ cv.thresPPP <- function(X, thresvec, epsvec, prior = NULL,
 
   }
 
-  future::plan(future::multisession, workers = ncores)
+  with(future::plan(future::multisession, workers = ncores), local = TRUE)
 
   tuneparams <- expand.grid(thres=thresvec,eps=epsvec)
   list.trainind <- caret::createMultiFolds(1:nrow(X),times = 1)

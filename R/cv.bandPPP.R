@@ -53,7 +53,7 @@
 cv.bandPPP <- function(X, kvec, epsvec, prior = list(), nsample = 2000, ncores = 2){
   stopifnot(!missing(kvec))
   stopifnot(!missing(epsvec))
-  future::plan(future::multisession, workers = ncores)
+  with(future::plan(future::multisession, workers = ncores), local = TRUE)
 
   tuneparams <- expand.grid(k = kvec, eps = epsvec)
   elpd <- furrr::future_map(1:dim(tuneparams)[1],
