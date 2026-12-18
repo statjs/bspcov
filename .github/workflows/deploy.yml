@@ -1,21 +1,12 @@
 name: Deploy R packages
 
 on:
+  workflow_call:
   push:
     tags:
-      - "v*"
-    paths-ignore:
-      - 'README.md'
-      - 'LICENSE.txt'
-      - '.github/**'
-      - 'examples/**'
-      - 'figs/**'
-      - '*.Rcheck/**'
-      - '.DS_Store'
-      - 'bspcov_*.tar.gz'
-      - 'CHANGELOG.md'
+      - 'v[0-9]+.[0-9]+.[0-9]+'
 
-permissions: 
+permissions:
   contents: write
 
 jobs:
@@ -24,7 +15,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0  # Fetch full history for git log commands
+          fetch-depth: 0
+
+      - name: Prepare release metadata
+        run: |
+          if [[ "$GITHUB_REF" == refs/heads/main ]]; then
+            bash .github/scripts/prepare-release.sh dev-latest
+          else
+            bash .github/scripts/prepare-release.sh "$GITHUB_REF_NAME"
+          fi
 
       - uses: r-lib/actions/setup-r@v2
         with:
@@ -35,79 +34,31 @@ jobs:
 
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
-          extra-packages: any::rcmdcheck
           needs: check
-      - uses: r-lib/actions/check-r-package@v2
-        with:
-          args: 'c("--no-manual", "--as-cran")'
-          error-on: '"error"'
-          check-dir: '"check"'
+
+      - name: Build source package
+        run: R CMD build .
+
+      - name: Check the release archive including extended examples
+        if: github.ref_type == 'tag'
+        run: R CMD check --as-cran --no-manual "bspcov_$VERSION.tar.gz"
 
       - name: Upload example timings
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && github.ref_type == 'tag' }}
         continue-on-error: true
         uses: actions/upload-artifact@v7
         with:
           name: example-timings-ubuntu-release
-          path: check/**/bspcov-Ex.timings
+          path: bspcov.Rcheck/bspcov-Ex.timings
           if-no-files-found: warn
           retention-days: 14
-      
-      - name: get version
-        run: |
-          export VERSION=$(git describe --tags --abbrev=0 | sed 's/^v//g')
-          echo "VERSION=${VERSION}" >> $GITHUB_ENV
-          echo $VERSION
 
-      - name: generate changelog
+      - name: Build PDF manual from the release archive
         run: |
-          # Get the latest tag and the previous tag for changelog
-          LATEST_TAG=$(git describe --tags --abbrev=0)
-          PREV_TAG=$(git describe --tags --abbrev=0 $LATEST_TAG^)
-          
-          echo "## Changes in $LATEST_TAG" > CHANGELOG.md
-          echo "" >> CHANGELOG.md
-          
-          if [ "$PREV_TAG" != "$LATEST_TAG" ]; then
-            git log --format="### %s%n%n%b%n" $PREV_TAG..$LATEST_TAG >> CHANGELOG.md || echo "No commits found between tags"
-            echo "" >> CHANGELOG.md
-            echo "## Commit History" >> CHANGELOG.md
-            echo "" >> CHANGELOG.md
-            git log --oneline $PREV_TAG..$LATEST_TAG | sed 's/^/- /' >> CHANGELOG.md || echo "No commit history available"
-          else
-            echo "### Recent commits" >> CHANGELOG.md
-            echo "" >> CHANGELOG.md
-            git log --format="### %s%n%n%b%n" -10 >> CHANGELOG.md || echo "No commits available"
-            echo "" >> CHANGELOG.md
-            echo "## Recent Commit History" >> CHANGELOG.md
-            echo "" >> CHANGELOG.md
-            git log --oneline -10 | sed 's/^/- /' >> CHANGELOG.md || echo "No commit history available"
-          fi
-          
-          cat CHANGELOG.md
-
-      - name: update DESCRIPTION (version and date)
-        run: |
-          sed -i "s/Version: [^\"]*/Version: ${VERSION}/g" "DESCRIPTION"
-          sed -i "s/Date: [^\"]*/Date: `date +'%Y-%m-%d'`/g" "DESCRIPTION"
-          sed -i "s/Packaged: [^\"]*/Packaged: `date +'%Y-%m-%d %H:%M:%S'` UTC; Kyeongwon Lee/g" "DESCRIPTION"
-      
-      - name: build package and manual
-        run: |
-          R CMD build .
-          tar zxvf bspcov_$VERSION.tar.gz   
+          tar -xzf "bspcov_$VERSION.tar.gz"
           R CMD Rd2pdf --force --no-preview --output=bspcov-manual.pdf bspcov
-      
-      - name: create release
+
+      - name: Publish GitHub release
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          # Get latest tag again for the release command
-          LATEST_TAG=$(git describe --tags --abbrev=0)
-          
-          # Create release with changelog
-          gh release create $LATEST_TAG \
-            --title "Release $VERSION" \
-            --notes-file CHANGELOG.md \
-            bspcov-manual.pdf \
-            bspcov_*.tar.gz
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/publish-release.sh
