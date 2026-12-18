@@ -37,7 +37,7 @@ Description: Bayesian estimations of a covariance matrix for multivariate
         and 'NRF-2020R1C1C1A01013338').
 Imports: GIGrvg, coda, progress, BayesFactor, MASS, mvnfast,
         matrixcalc, matrixStats, purrr, dplyr, RSpectra, Matrix, plyr,
-        CholWishart, magrittr, future, furrr, ks, ggplot2, ggmcmc,
+        CholWishart, magrittr, future (>= 1.40.0), furrr, ks, ggplot2, ggmcmc,
         caret, FinCovRegularization, mvtnorm, stats, patchwork, reshape2,
         future.apply
 Suggests: hdbinseg, POET, tidyquant, tidyr, timetk, quantmod
