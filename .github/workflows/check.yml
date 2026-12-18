@@ -8,7 +8,6 @@ on:
     paths-ignore:
       - 'README.md'
       - 'LICENSE.txt'
-      - '.github/**'
       - 'examples/**'
       - 'figs/**'
       - '*.Rcheck/**'
@@ -18,23 +17,15 @@ on:
   push:
     branches:
       - 'main'
-    paths-ignore:
-      - 'README.md'
-      - 'LICENSE.txt'
-      - '.github/**'
-      - 'examples/**'
-      - 'figs/**'
-      - '*.Rcheck/**'
-      - '.DS_Store'
-      - 'bspcov_*.tar.gz'
-      - 'CHANGELOG.md'
 
-concurrency:
-  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
-  cancel-in-progress: true
+permissions:
+  contents: read
 
 jobs:
   R-CMD-check:
+    concurrency:
+      group: check-${{ github.event_name }}-${{ github.ref }}-${{ matrix.config.os }}
+      cancel-in-progress: true
     runs-on: ${{ matrix.config.os }}
 
     name: ${{ matrix.config.os }} (${{ matrix.config.r }})
@@ -78,3 +69,13 @@ jobs:
           path: check/**/bspcov-Ex.timings
           if-no-files-found: warn
           retention-days: 14
+
+  development:
+    needs: R-CMD-check
+    concurrency:
+      group: publish-dev-latest
+      cancel-in-progress: false
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
+    uses: ./.github/workflows/deploy.yml

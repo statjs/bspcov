@@ -1,13 +1,11 @@
 # bspcov
 
-[![license](https://img.shields.io/badge/License-GPL--2-blue.svg)](https://github.com/statjs/bspcov/blob/main/LICENSE.txt)
-[![R](https://img.shields.io/badge/R-%3E%3D4.2-blue.svg)](https://cran.r-project.org/package=bspcov)
-[![release](https://img.shields.io/github/v/release/statjs/bspcov)](https://github.com/statjs/bspcov/releases/latest)
-[![Check R packages](https://github.com/statjs/bspcov/actions/workflows/check.yml/badge.svg)](https://github.com/statjs/bspcov/actions/workflows/check.yml)
-[![Deploy R packages](https://github.com/statjs/bspcov/actions/workflows/deploy.yml/badge.svg)](https://github.com/statjs/bspcov/actions/workflows/deploy.yml)  
-[![dev-latest](https://img.shields.io/github/release-date-pre/statjs/bspcov?filter=dev-latest&label=dev-latest)](https://github.com/statjs/bspcov/releases/tag/dev-latest)
-[![Check R packages (dev)](https://github.com/statjs/bspcov/actions/workflows/dev-check.yml/badge.svg)](https://github.com/statjs/bspcov/actions/workflows/dev-check.yml)
-[![Deploy R packages (dev)](https://github.com/statjs/bspcov/actions/workflows/dev-deploy.yml/badge.svg)](https://github.com/statjs/bspcov/actions/workflows/dev-deploy.yml)
+[![CRAN version](https://img.shields.io/cran/v/bspcov?label=CRAN)](https://cran.r-project.org/package=bspcov)
+[![GitHub release](https://img.shields.io/github/v/release/statjs/bspcov?label=GitHub)](https://github.com/statjs/bspcov/releases/latest)
+[![Development build](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fapi.github.com%2Frepos%2Fstatjs%2Fbspcov%2Freleases%2Ftags%2Fdev-latest&query=%24.name&label=dev&color=orange)](https://github.com/statjs/bspcov/releases/tag/dev-latest)
+[![R CMD check on main](https://img.shields.io/github/actions/workflow/status/statjs/bspcov/check.yml?branch=main&label=R%20CMD%20check)](https://github.com/statjs/bspcov/actions/workflows/check.yml?query=branch%3Amain)
+[![Required R version](https://img.shields.io/badge/R-%E2%89%A5%204.2-276DC3)](https://github.com/statjs/bspcov/blob/main/DESCRIPTION)
+[![License](https://img.shields.io/badge/license-GPL--2-blue)](https://github.com/statjs/bspcov/blob/main/LICENSE.txt)
 
 An R package for Bayesian Sparse Estimation of a Covariance Matrix
 
@@ -31,16 +29,22 @@ devtools::document()
 ```
 
 ```bash
-## check package
-VERSION=$(git describe --tags | sed 's/v//g')
-
-## build manual
-R CMD Rd2pdf --force --no-preview -o bspcov-manual.pdf .
-
-## build package
-sed -i '' "s/Version: [^\"]*/Version: ${VERSION}/g" "DESCRIPTION"
+## build package and manual
 R CMD build .
+R CMD Rd2pdf --force --no-preview -o bspcov-manual.pdf .
 ```
+
+## Releases
+
+- Each push to `main` that passes the Linux, macOS, and Windows checks
+  updates the [development release](https://github.com/statjs/bspcov/releases/tag/dev-latest).
+  Its package version appends 9000 plus the number of commits since the
+  last stable tag to that tag's version (for example, `1.0.4.9007`).
+- A tag such as `v1.0.5` must match the version in `DESCRIPTION`.
+  The release workflow checks the source archive, including extended
+  examples, before publishing the package and PDF manual.
+- The rolling tag identifies the source commit. Install the attached
+  `.tar.gz` to get the numbered development build.
 
 ## Installation
 
