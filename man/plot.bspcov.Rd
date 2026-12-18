@@ -24,6 +24,7 @@ For multiple chains, each chain is displayed in a different color for convergenc
 }
 \examples{
 
+# See the cv.bandPPP example for a cross-validation plot.
 \donttest{
 set.seed(1)
 n <- 100
@@ -46,22 +47,11 @@ if(min(eigen(True.Sigma)$values) <= 0){
 # generate a data
 X <- MASS::mvrnorm(n = n, mu = rep(0, p), Sigma = True.Sigma)
 
-# compute sparse, positive covariance estimator:
-fout <- bspcov::sbmspcov(X = X, Sigma = diag(diag(cov(X))))
+# Use a short chain for illustration only.
+fout <- bspcov::sbmspcov(X = X, Sigma = diag(diag(cov(X))),
+                         nsample = list(burnin = 50, nmc = 100))
 plot(fout, cols = c(1, 3, 4), rows = c(1, 3, 4))
-plot(fout, cols = 1, rows = 1:3)
-
-# Cross-Validation for Banded Structure
-Sigma0 <- diag(1,50)
-X <- mvtnorm::rmvnorm(25,sigma = Sigma0)
-kvec <- 1:2
-epsvec <- c(0.01,0.05)
-res <- bspcov::cv.bandPPP(X,kvec,epsvec,nsample=10,ncores=4)
-plot(res)}
-\dontshow{
-# R CMD check: make sure any open connections are closed afterward
-if (!inherits(future::plan(), "sequential")) future::plan(future::sequential)
-}
+plot(fout, cols = 1, rows = 1:3)}
 
 }
 \author{

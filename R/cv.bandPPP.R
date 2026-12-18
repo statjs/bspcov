@@ -43,12 +43,8 @@
 #' X <- mvtnorm::rmvnorm(25,sigma = Sigma0)
 #' kvec <- 1:2
 #' epsvec <- c(0.01,0.05)
-#' res <- bspcov::cv.bandPPP(X,kvec,epsvec,nsample=10,ncores=4)
+#' res <- bspcov::cv.bandPPP(X,kvec,epsvec,nsample=10,ncores=1)
 #' plot(res)}
-#' \dontshow{
-#' # R CMD check: make sure any open connections are closed afterward
-#' if (!inherits(future::plan(), "sequential")) future::plan(future::sequential)
-#' }
 #'
 cv.bandPPP <- function(X, kvec, epsvec, prior = list(), nsample = 2000, ncores = 2){
   stopifnot(!missing(kvec))

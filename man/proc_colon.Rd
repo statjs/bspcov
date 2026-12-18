@@ -38,7 +38,8 @@ set.seed(1234)
 colon_data <- proc_colon(colon, tissues)
 X <- colon_data$X
 \donttest{
-foo <- bmspcov(X, Sigma = cov(X))
+# Use a short chain for illustration only.
+foo <- bmspcov(X, Sigma = cov(X), nsample = list(burnin = 20, nmc = 50))
 sigmah <- estimate(foo)
 }
 }

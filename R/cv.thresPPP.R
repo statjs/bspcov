@@ -46,12 +46,8 @@
 #' X <- mvtnorm::rmvnorm(25,sigma = Sigma0)
 #' thresvec <- c(0.01,0.1)
 #' epsvec <- c(0.01,0.1)
-#' res <- bspcov::cv.thresPPP(X,thresvec,epsvec,nsample=100)
+#' res <- bspcov::cv.thresPPP(X,thresvec,epsvec,nsample=10,ncores=1)
 #' plot(res)}
-#' \dontshow{
-#' # R CMD check: make sure any open connections are closed afterward
-#' if (!inherits(future::plan(), "sequential")) future::plan(future::sequential)
-#' }
 #'
 cv.thresPPP <- function(X, thresvec, epsvec, prior = NULL,
                         thresfun = 'hard',

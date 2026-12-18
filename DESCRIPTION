@@ -2,7 +2,7 @@ Package: bspcov
 Type: Package
 Title: Bayesian Sparse Estimation of a Covariance Matrix
 Version: 1.0.4
-Date: 2026-10-30
+Date: 2026-12-18
 Maintainer: Kyeongwon Lee <kwlee1718@gmail.com>
 Authors@R: c(person(given = "Kwangmin",
                   family = "Lee",
@@ -47,6 +47,5 @@ URL: https://github.com/statjs/bspcov
 Encoding: UTF-8
 RoxygenNote: 7.3.2
 NeedsCompilation: no
-Packaged: 2025-06-26
 LazyData: true
 LazyDataCompression:xz
