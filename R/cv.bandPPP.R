@@ -29,7 +29,7 @@
 #' 	Gelman, A., Hwang, J., and Vehtari, A. (2014). "Understanding predictive information criteria for Bayesian models." \emph{Statistics and computing},
 #' 	24(6), 997-1016.
 #'
-#' @importFrom furrr future_map furrr_options
+#' @importFrom furrr future_map2 furrr_options
 #' @importFrom future plan multisession
 #' @importFrom dplyr arrange desc
 #' @importFrom mvtnorm rmvnorm
@@ -56,11 +56,11 @@ cv.bandPPP <- function(X, kvec, epsvec, prior = list(), nsample = 2000, ncores =
   with(future::plan(future::multisession, workers = ncores), local = TRUE)
 
   tuneparams <- expand.grid(k = kvec, eps = epsvec)
-  elpd <- furrr::future_map(1:dim(tuneparams)[1],
-                            ~mean(loo_pred_loglik(X = X, k = tuneparams$k[.x],
-                                                  eps = tuneparams$eps[.x],
-                                                  nsample = nsample, prior = prior)),
-                            .options = furrr::furrr_options(seed = TRUE)) %>% unlist %>%
+  elpd <- furrr::future_map2(tuneparams$k, tuneparams$eps,
+                             ~mean(loo_pred_loglik(X = X, k = .x,
+                                                   eps = .y,
+                                                   nsample = nsample, prior = prior)),
+                             .options = furrr::furrr_options(seed = TRUE)) %>% unlist %>%
     cbind(tuneparams, logpdf=.) %>% dplyr::arrange(dplyr::desc(logpdf))
 
   out <- list()
