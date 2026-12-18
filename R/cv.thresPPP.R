@@ -46,7 +46,7 @@
 #' X <- mvtnorm::rmvnorm(25,sigma = Sigma0)
 #' thresvec <- c(0.01,0.1)
 #' epsvec <- c(0.01,0.1)
-#' res <- bspcov::cv.thresPPP(X,thresvec,epsvec,nsample=100,ncores=1)
+#' res <- bspcov::cv.thresPPP(X,thresvec,epsvec,nsample=10,ncores=1)
 #' plot(res)}
 #'
 cv.thresPPP <- function(X, thresvec, epsvec, prior = NULL,

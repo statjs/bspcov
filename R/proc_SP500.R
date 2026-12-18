@@ -36,7 +36,7 @@
 #'    "Real Estate", "Utilities", "Information Technology")
 #' \donttest{
 #' Uhat <- proc_SP500(SP500, sectors)$Uhat
-#' PPPres <- thresPPP(Uhat, eps = 0, thres = list(value = 0.0020, fun = "hard"), nsample = 100)
+#' PPPres <- thresPPP(Uhat, eps = 0, thres = list(value = 0.0020, fun = "hard"), nsample = 10)
 #' postmean <- estimate(PPPres)
 #' diag(postmean) <- 0 # hide color for diagonal
 #' plot(postmean)}
